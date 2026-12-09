@@ -8,7 +8,7 @@ import re
 import sys
 
 from sdcheck import __version__
-from sdcheck.checks import bus, capacity, cid, f3, speed
+from sdcheck.checks import bus, capacity, cid, f3, probe, speed
 from sdcheck.registers import decode_ssr
 from sdcheck.report import SKIP, Finding, Report, render_json, render_text
 
@@ -32,6 +32,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--destructive", action="store_true",
                    help="also run f3probe (real capacity) and a write-speed test; ERASES ALL DATA on the card")
     p.add_argument("--yes", action="store_true", help="do not ask for confirmation before --destructive")
+    p.add_argument("--probe", choices=("auto", "f3", "builtin"), default="auto",
+                   help="capacity probe for --destructive: f3probe (Linux) or the built-in one "
+                        "(default: f3probe if installed, else built-in)")
     p.add_argument("--claimed-capacity", type=parse_size, metavar="SIZE",
                    help="capacity printed on the package, e.g. 1T or 128G")
     p.add_argument("--claimed-speed", type=float, metavar="MB/S",
@@ -51,9 +54,12 @@ def err(msg: str) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
-    if not sys.platform.startswith("linux"):
-        return err("only Linux is supported so far (macOS support is planned)")
-    from sdcheck import platform_linux as L
+    if sys.platform.startswith("linux"):
+        from sdcheck import platform_linux as L
+    elif sys.platform == "darwin":
+        from sdcheck import platform_macos as L
+    else:
+        return err(f"unsupported platform {sys.platform} (Linux and macOS only)")
 
     is_root = os.geteuid() == 0
     try:
@@ -70,14 +76,19 @@ def main(argv: list[str] | None = None) -> int:
     except L.DeviceError as e:
         return err(str(e))
     dev = f"/dev/{kname}"
+    raw = L.raw_path(kname)  # unbuffered device node used for I/O
 
-    facts = L.collect(kname, wake=(lambda: speed.wake(dev)) if is_root else None)
+    try:
+        facts = L.collect(kname, wake=(lambda: speed.wake(raw)) if is_root else None)
+    except L.DeviceError as e:
+        return err(str(e))
     report = Report(dev, facts=facts)
     if not is_root:
-        report.add([Finding("General", SKIP, "Not running as root: bus state, speed and capacity tests are limited",
+        limited = "speed and capacity tests" if sys.platform == "darwin" else "bus state, speed and capacity tests"
+        report.add([Finding("General", SKIP, f"Not running as root: {limited} are skipped",
                             f"Re-run as: sudo {' '.join(sys.argv)}")])
 
-    ssr = decode_ssr(facts["raw"]["ssr"]) if facts.get("raw", {}).get("ssr") else None
+    ssr = decode_ssr(facts["raw"]["ssr"]) if (facts.get("raw") or {}).get("ssr") else facts.get("ssr")
     report.add(bus.analyze(facts, ssr, args.claimed_speed, is_root))
     report.add(cid.analyze(facts))
     report.add(capacity.analyze(facts, args.claimed_capacity))
@@ -92,22 +103,32 @@ def main(argv: list[str] | None = None) -> int:
             L.unmount_all(facts)
         except (L.DeviceError, OSError) as e:
             return err(f"cannot unmount: {e}")
-        if f3.available():
+        use_f3 = args.probe == "f3" or (args.probe == "auto" and f3.available())
+        if use_f3 and not f3.available():
+            return err("f3probe not installed (Linux: sudo apt install f3; not available on macOS)")
+        if use_f3:
             progress("running f3probe --destructive (seconds to ~15 minutes)...", args)
-            rc, out = f3.run(dev, destructive=True)
+            rc, out = f3.run(raw, destructive=True)
             res = f3.parse(out)
             facts["f3probe"] = out
             report.add(f3.analyze(res, out))
             if res.get("result") == "counterfeit" and res.get("fix"):
                 report.hints.append(f"Make the card usable at its real size: sudo {res['fix']} && sudo mkfs.vfat {dev}p1 "
                                     "(still: don't trust it with data you care about)")
+            if args.write_mb:
+                progress(f"write test ({args.write_mb} MiB)...", args)
+                write_mbps = speed.write_test(raw, args.write_mb << 20)
         else:
-            report.add(f3.skipped("f3probe not installed (sudo apt install f3)"))
-        if args.write_mb:
-            progress(f"write test ({args.write_mb} MiB)...", args)
-            write_mbps = speed.write_test(dev, args.write_mb << 20)
-        report.hints.append(f"The card's partition table/filesystem was overwritten - reformat before use "
-                            f"(e.g. the SD Association's SD Card Formatter, or mkfs.exfat after partitioning {dev}).")
+            prober = probe.Prober(raw, facts["size_bytes"], max(args.write_mb, 64) << 20,
+                                  log=lambda m: progress(m, args))
+            res = prober.run()
+            facts["probe"] = res
+            report.add(probe.analyze(res))
+            write_mbps = prober.write_mbps
+            args.write_mb = prober.filler >> 20
+            if res["result"] != "good":
+                report.hints.append(reformat_hint(dev, res["usable"]))
+        report.hints.append(reformat_hint(dev, None))
     else:
         report.add(f3.skipped("Not run: proving the real capacity requires writing to the card (--destructive)"))
 
@@ -145,3 +166,17 @@ def confirm(dev: str, facts: dict, yes: bool) -> bool:
     except EOFError:
         return False
     return answer.strip() in (dev, os.path.basename(dev))
+
+
+def reformat_hint(dev: str, usable: int | None) -> str:
+    if usable is not None:
+        gb = int(usable / 1e9 * 0.95)
+        if sys.platform == "darwin":
+            return (f"To use only the real part: sudo diskutil partitionDisk {dev} MBR ExFAT CARD {gb}G "
+                    f"\"Free Space\" UNUSED R (still: don't trust it with data you care about)")
+        return (f"To use only the real part: create a single partition of at most {gb} GB on {dev} "
+                f"(still: don't trust it with data you care about)")
+    if sys.platform == "darwin":
+        return f"The card was overwritten - reformat before use: sudo diskutil eraseDisk ExFAT CARD MBR {dev}"
+    return (f"The card's partition table/filesystem was overwritten - reformat before use "
+            f"(e.g. the SD Association's SD Card Formatter, or mkfs.exfat after partitioning {dev}).")

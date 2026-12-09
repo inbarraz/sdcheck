@@ -46,7 +46,8 @@ def analyze(facts: dict, ssr: dict | None, claimed_speed: float | None, is_root:
     out = []
     dmesg = facts.get("dmesg")
     if dmesg:
-        out.append(Finding(CHECK, INFO, "Kernel: " + re.sub(r"^\[[^\]]*\]\s*", "", dmesg)))
+        label = "Host" if facts.get("platform") == "macos" else "Kernel"
+        out.append(Finding(CHECK, INFO, f"{label}: " + re.sub(r"^\[[^\]]*\]\s*", "", dmesg)))
 
     ios = facts.get("ios")
     if ios is None:

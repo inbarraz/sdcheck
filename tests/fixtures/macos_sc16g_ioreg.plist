@@ -1,0 +1,326 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<array>
+	<dict>
+		<key>64-bit</key>
+		<true/>
+		<key>ACM</key>
+		<integer>2</integer>
+		<key>AuthorizationPending</key>
+		<false/>
+		<key>AuthorizationRequired</key>
+		<true/>
+		<key>AutoMatched</key>
+		<false/>
+		<key>Base Frequency</key>
+		<integer>50</integer>
+		<key>BuiltIn</key>
+		<true/>
+		<key>Bus VDD2</key>
+		<integer>5</integer>
+		<key>Bus Voltage</key>
+		<integer>3300</integer>
+		<key>Bus Width</key>
+		<integer>4</integer>
+		<key>Calculated Clock Frequency (MHz)</key>
+		<integer>200</integer>
+		<key>Card Characteristics</key>
+		<dict>
+			<key>Application ID</key>
+			<integer>21316</integer>
+			<key>Block Count</key>
+			<integer>31116288</integer>
+			<key>CSD Protect Enabled</key>
+			<false/>
+			<key>Card Type</key>
+			<string>SDHC</string>
+			<key>Manufacturer ID</key>
+			<integer>3</integer>
+			<key>Manufacturing Date</key>
+			<string>2018-08</string>
+			<key>Product Name</key>
+			<string>SC16G</string>
+			<key>Product Revision Level</key>
+			<string>8.0</string>
+			<key>Serial Number</key>
+			<integer>-597421384</integer>
+			<key>Specification Version</key>
+			<string>3.0</string>
+			<key>Speed Class</key>
+			<integer>4</integer>
+			<key>UHS-II Mode Enabled</key>
+			<false/>
+			<key>UHS-II Supported</key>
+			<false/>
+			<key>Write Protect Enabled</key>
+			<false/>
+		</dict>
+		<key>Card Configuration Count</key>
+		<integer>2</integer>
+		<key>Card Configured</key>
+		<true/>
+		<key>Card Present</key>
+		<true/>
+		<key>Clock Divisor</key>
+		<integer>0</integer>
+		<key>Clock Multiplier</key>
+		<integer>3</integer>
+		<key>ConnectionActive</key>
+		<true/>
+		<key>ConnectionCount</key>
+		<integer>7</integer>
+		<key>ConnectionUUID</key>
+		<string>6DC8CA37-27F0-4B84-B81B-CF02F068F75F</string>
+		<key>Description</key>
+		<string>Port-SD Card@1</string>
+		<key>FeaturesEnabled</key>
+		<array>
+			<string>TRM</string>
+		</array>
+		<key>FeaturesSupported</key>
+		<array>
+			<string>TRM</string>
+		</array>
+		<key>Highest Speed Mode</key>
+		<integer>3</integer>
+		<key>Host Supports UHS-II</key>
+		<true/>
+		<key>ID TRM Active</key>
+		<false/>
+		<key>IOGeneralInterest</key>
+		<string>IOCommand is not serializable</string>
+		<key>IOMaximumSegmentAddressableBitCount</key>
+		<integer>64</integer>
+		<key>IOMaximumSegmentByteCountRead</key>
+		<integer>65536</integer>
+		<key>IOMaximumSegmentByteCountWrite</key>
+		<integer>65536</integer>
+		<key>IOMaximumSegmentCountRead</key>
+		<integer>1024</integer>
+		<key>IOMaximumSegmentCountWrite</key>
+		<integer>1024</integer>
+		<key>IOMinimumSegmentAlignmentByteCount</key>
+		<integer>512</integer>
+		<key>IOObjectClass</key>
+		<string>AppleSDXCSlot</string>
+		<key>IOObjectRetainCount</key>
+		<integer>17</integer>
+		<key>IOPMResetPowerStateOnWake</key>
+		<true/>
+		<key>IOPowerManagement</key>
+		<dict>
+			<key>CapabilityFlags</key>
+			<integer>49152</integer>
+			<key>ChildrenPowerState</key>
+			<integer>2</integer>
+			<key>CurrentPowerState</key>
+			<integer>2</integer>
+			<key>DriverPowerState</key>
+			<integer>0</integer>
+			<key>MaxPowerState</key>
+			<integer>3</integer>
+		</dict>
+		<key>IORegistryEntryChildren</key>
+		<array>
+			<dict>
+				<key>IOObjectClass</key>
+				<string>IOPortTransportStateSD</string>
+				<key>IOObjectRetainCount</key>
+				<integer>9</integer>
+				<key>IORegistryEntryID</key>
+				<integer>4294970250</integer>
+				<key>IORegistryEntryName</key>
+				<string>SD</string>
+				<key>IOServiceBusyState</key>
+				<integer>0</integer>
+				<key>IOServiceBusyTime</key>
+				<integer>116391458</integer>
+				<key>IOServiceState</key>
+				<integer>30</integer>
+			</dict>
+			<dict>
+				<key>IOObjectClass</key>
+				<string>AppleSDXCBlockStorageDevice</string>
+				<key>IOObjectRetainCount</key>
+				<integer>11</integer>
+				<key>IORegistryEntryChildren</key>
+				<array>
+					<dict>
+						<key>IOObjectClass</key>
+						<string>IOBlockStorageDriver</string>
+						<key>IOObjectRetainCount</key>
+						<integer>8</integer>
+						<key>IORegistryEntryChildren</key>
+						<array>
+							<dict>
+								<key>IOObjectClass</key>
+								<string>IOMedia</string>
+								<key>IOObjectRetainCount</key>
+								<integer>10</integer>
+								<key>IORegistryEntryChildren</key>
+								<array>
+									<dict>
+										<key>IOObjectClass</key>
+										<string>IOMediaBSDClient</string>
+										<key>IOObjectRetainCount</key>
+										<integer>6</integer>
+										<key>IORegistryEntryID</key>
+										<integer>4295655852</integer>
+										<key>IORegistryEntryName</key>
+										<string>IOMediaBSDClient</string>
+										<key>IOServiceBusyState</key>
+										<integer>0</integer>
+										<key>IOServiceBusyTime</key>
+										<integer>3155041</integer>
+										<key>IOServiceState</key>
+										<integer>30</integer>
+									</dict>
+								</array>
+								<key>IORegistryEntryID</key>
+								<integer>4295655851</integer>
+								<key>IORegistryEntryName</key>
+								<string>Apple SDXC Reader Media</string>
+								<key>IOServiceBusyState</key>
+								<integer>0</integer>
+								<key>IOServiceBusyTime</key>
+								<integer>8109250</integer>
+								<key>IOServiceState</key>
+								<integer>30</integer>
+							</dict>
+						</array>
+						<key>IORegistryEntryID</key>
+						<integer>4294970288</integer>
+						<key>IORegistryEntryName</key>
+						<string>IOBlockStorageDriver</string>
+						<key>IOServiceBusyState</key>
+						<integer>0</integer>
+						<key>IOServiceBusyTime</key>
+						<integer>105246708</integer>
+						<key>IOServiceState</key>
+						<integer>30</integer>
+					</dict>
+				</array>
+				<key>IORegistryEntryID</key>
+				<integer>4294970285</integer>
+				<key>IORegistryEntryName</key>
+				<string>AppleSDXCBlockStorageDevice</string>
+				<key>IOServiceBusyState</key>
+				<integer>0</integer>
+				<key>IOServiceBusyTime</key>
+				<integer>105776958</integer>
+				<key>IOServiceState</key>
+				<integer>30</integer>
+			</dict>
+		</array>
+		<key>IORegistryEntryID</key>
+		<integer>4294970249</integer>
+		<key>IORegistryEntryLocation</key>
+		<string>1</string>
+		<key>IORegistryEntryName</key>
+		<string>Port-SD Card</string>
+		<key>IOReportLegend</key>
+		<array>
+			<dict>
+				<key>IOReportChannelInfo</key>
+				<dict>
+					<key>IOReportChannelUnit</key>
+					<integer>72058115876454424</integer>
+				</dict>
+				<key>IOReportChannels</key>
+				<array>
+					<array>
+						<integer>6000017649748170578</integer>
+						<integer>17180000258</integer>
+						<string>AppleSDXCSlot Power State</string>
+					</array>
+				</array>
+				<key>IOReportGroupName</key>
+				<string>SDXC Controller</string>
+			</dict>
+		</array>
+		<key>IOReportLegendPublic</key>
+		<true/>
+		<key>IOServiceBusyState</key>
+		<integer>0</integer>
+		<key>IOServiceBusyTime</key>
+		<integer>220102708</integer>
+		<key>IOServiceState</key>
+		<integer>30</integer>
+		<key>IOUnit</key>
+		<integer>1</integer>
+		<key>IOUserClientClass</key>
+		<string>IOPortUserClient</string>
+		<key>Metadata</key>
+		<dict/>
+		<key>PortDescription</key>
+		<string>Port-SD Card@1</string>
+		<key>PortNumber</key>
+		<integer>1</integer>
+		<key>PortType</key>
+		<integer>11</integer>
+		<key>PortTypeDescription</key>
+		<string>SD Card</string>
+		<key>SD Card Configuration Count</key>
+		<integer>2</integer>
+		<key>Slot</key>
+		<integer>1</integer>
+		<key>Speed Mode</key>
+		<string>UHS: SDR104</string>
+		<key>TRANS TRM Active</key>
+		<false/>
+		<key>TRM Just Approved</key>
+		<false/>
+		<key>TransportsActive</key>
+		<array>
+			<string>SD</string>
+		</array>
+		<key>TransportsProvisioned</key>
+		<array>
+			<string>SD</string>
+		</array>
+		<key>TransportsSupported</key>
+		<array>
+			<string>SD</string>
+		</array>
+		<key>TransportsUnauthorized</key>
+		<array/>
+		<key>TunedDelay2</key>
+		<integer>2</integer>
+		<key>UserAuthorizationPending</key>
+		<false/>
+		<key>UserAuthorizationStatus</key>
+		<integer>1</integer>
+		<key>UserAuthorizationStatusDescription</key>
+		<string>No Action</string>
+		<key>r44</key>
+		<integer>-469712397</integer>
+		<key>r48</key>
+		<integer>-1878493634</integer>
+		<key>r544</key>
+		<integer>2</integer>
+		<key>r60</key>
+		<integer>-1197631079</integer>
+		<key>r64</key>
+		<integer>-702281148</integer>
+		<key>r68</key>
+		<integer>-14680063</integer>
+		<key>r6C</key>
+		<integer>108</integer>
+		<key>r70</key>
+		<integer>-59562493</integer>
+		<key>r78</key>
+		<integer>4129573</integer>
+		<key>sdr104-delay1</key>
+		<integer>2</integer>
+		<key>sdr104-delay3</key>
+		<integer>2</integer>
+		<key>sdr104-invert1</key>
+		<integer>0</integer>
+		<key>sdr104-invert2</key>
+		<integer>0</integer>
+		<key>sdr104-invert3</key>
+		<integer>1</integer>
+	</dict>
+</array>
+</plist>

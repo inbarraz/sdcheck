@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import fcntl
 import mmap
 import os
+import sys
 import time
 
 from sdcheck.registers import min_write_mbps
@@ -13,14 +15,21 @@ CHECK = "Speed"
 CHUNK = 4 << 20  # 4 MiB, a multiple of every SD allocation unit up to 4 MiB
 
 
-def _open(dev: str, flags: int) -> int:
-    return os.open(dev, flags | getattr(os, "O_DIRECT", 0))
+F_NOCACHE = 48  # macOS fcntl: bypass the unified buffer cache
+
+
+def open_dev(dev: str, flags: int) -> int:
+    """Open a disk device with the OS cache bypassed (O_DIRECT / F_NOCACHE)."""
+    fd = os.open(dev, flags | getattr(os, "O_DIRECT", 0))
+    if sys.platform == "darwin":
+        fcntl.fcntl(fd, F_NOCACHE, 1)
+    return fd
 
 
 def read_test(dev: str, total: int, offset: int = 0) -> float:
     """Return MB/s (decimal) for `total` bytes read sequentially from `offset`."""
     buf = mmap.mmap(-1, CHUNK)  # page-aligned, as O_DIRECT requires
-    fd = _open(dev, os.O_RDONLY)
+    fd = open_dev(dev, os.O_RDONLY)
     try:
         os.preadv(fd, [buf], offset)  # warm-up: wakes a suspended card
         start = time.perf_counter()
@@ -40,7 +49,7 @@ def write_test(dev: str, total: int, offset: int = 0) -> float:
     """DESTRUCTIVE. Return MB/s for `total` random bytes written + synced at `offset`."""
     buf = mmap.mmap(-1, CHUNK)
     buf.write(os.urandom(CHUNK))
-    fd = _open(dev, os.O_WRONLY)
+    fd = open_dev(dev, os.O_WRONLY)
     try:
         start = time.perf_counter()
         done = 0
@@ -57,7 +66,7 @@ def wake(dev: str) -> None:
     """Touch the card so the host powers it up (for reading debugfs ios)."""
     try:
         buf = mmap.mmap(-1, 1 << 20)
-        fd = _open(dev, os.O_RDONLY)
+        fd = open_dev(dev, os.O_RDONLY)
         try:
             os.preadv(fd, [buf], 0)
         finally:

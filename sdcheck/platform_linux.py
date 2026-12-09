@@ -45,6 +45,10 @@ def candidate_devices() -> list[str]:
     return out
 
 
+def raw_path(kname: str) -> str:
+    return f"/dev/{kname}"
+
+
 def device_kind(kname: str) -> str:
     if kname.startswith("mmcblk") and (SYS_BLOCK / kname / "device" / "cid").exists():
         return "mmc"
@@ -69,7 +73,7 @@ def collect(kname: str, wake=None) -> dict:
     when idle, and ios then shows 'power mode: off / 0 Hz'.
     """
     blk = SYS_BLOCK / kname
-    facts: dict = {"kname": kname, "dev": f"/dev/{kname}", "kind": device_kind(kname)}
+    facts: dict = {"kname": kname, "dev": f"/dev/{kname}", "platform": "linux", "kind": device_kind(kname)}
     sectors = _read(blk / "size")
     facts["size_bytes"] = int(sectors) * 512 if sectors else None  # always 512-byte units
     facts["logical_block"] = int(_read(blk / "queue" / "logical_block_size") or 512)
