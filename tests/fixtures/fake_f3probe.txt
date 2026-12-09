@@ -1,0 +1,24 @@
+F3 probe 8.0
+Copyright (C) 2010 Digirati Internet LTDA.
+This is free software; see the source for copying conditions.
+
+WARNING: Probing normally takes from a few seconds to 15 minutes, but
+         it can take longer. Please be patient.
+
+Bad news: The device `/dev/mmcblk0' is a counterfeit of type limbo
+
+You can "fix" this device using the following command:
+f3fix --last-sec=67060735 /dev/mmcblk0
+
+Device geometry:
+	         *Usable* size: 31.98 GB (67060736 blocks)
+	        Announced size: 1000.00 GB (2097152000 blocks)
+	                Module: 1.00 TB (2^40 Bytes)
+	Approximate cache size: 0.00 Byte (0 blocks), need-reset=no
+	   Physical block size: 512.00 Byte (2^9 Bytes)
+
+Probe time: 440.6ms
+ Operation: total time / count = avg time
+      Read: 166.5ms / 2162 = 77us
+     Write: 272.7ms / 2154 = 126us
+     Reset: 0us / 0 = 0us

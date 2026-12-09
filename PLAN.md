@@ -71,13 +71,11 @@ macOS refuse `disk0`/internal disks; require the user to type the device name; u
   card shows the capacity/speed findings and SKIPs the register tests with an explanation.
 - On Ubuntu: a full run on a known-good card produces no FAIL. `--destructive` on a scratch card runs f3probe.
 
-## Handoff notes (for the session continuing on Ubuntu)
-- Status: only this plan is committed so far. Work starts at Step 1 (Step 3's repo already exists).
-- The article page renders client-side. Fetch the raw markdown with
-  `curl -sL https://crowsolutions.io/articles/posts/2026-12-02-anatomy-of-a-counterfeit/post.md`
-  and copy the fake/genuine outputs it quotes into `tests/fixtures/` (dmesg lines, `ios` dumps,
-  CID field listings, sysfs size/lsblk, f3probe outputs for "limbo" and "the real thing").
-- First, check whether the Ubuntu machine has a native SD slot: `ls /dev/mmcblk*`, then
-  `ls /sys/kernel/debug/mmc*` (as root).
-- Manufacturer ID reference cited in the article: https://www.bahjeez.com/sd-card-manufacturer-ids/
-- f3: https://github.com/AltraMayor/f3 (`sudo apt install f3`).
+## Status (2026-12-09)
+- Linux implementation done: `sdcheck/` (checks in `sdcheck/checks/`), 23 unit tests on the article's fixtures.
+- Validated live on the Dell (Ubuntu 24.04, Realtek rtsx slot, SanDisk SC16G 16 GB): read-only + `--destructive`
+  runs -> GENUINE-LOOKING, f3probe "real thing" in 2'40".
+- Deviations from the plan above: one flat `platform_linux.py` + `registers.py` (CID/CSD/SCR/SSR decoders);
+  extra checks beyond the article (CID CRC7, SCR security vs SDXC, SSR speed-class vs measured write speed).
+- Not yet tested against an actual counterfeit card (only the article's quoted outputs).
+- TODO: macOS subset (`diskutil`, `/dev/rdiskN`, F_NOCACHE).
