@@ -30,7 +30,8 @@ def build_parser() -> argparse.ArgumentParser:
         epilog="Run with sudo for the full set of tests. --destructive ERASES THE CARD.")
     p.add_argument("device", nargs="?", help="card device, e.g. /dev/mmcblk0 (default: auto-detect)")
     p.add_argument("--destructive", action="store_true",
-                   help="also run f3probe (real capacity) and a write-speed test; ERASES ALL DATA on the card")
+                   help="also prove the real capacity (f3probe or the built-in probe) and test write speed; "
+                        "ERASES ALL DATA on the card")
     p.add_argument("--yes", action="store_true", help="do not ask for confirmation before --destructive")
     p.add_argument("--probe", choices=("auto", "f3", "builtin"), default="auto",
                    help="capacity probe for --destructive: f3probe (Linux) or the built-in one "
@@ -40,7 +41,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--claimed-speed", type=float, metavar="MB/S",
                    help="read speed printed on the package, e.g. 120")
     p.add_argument("--read-mb", type=int, default=256, metavar="MIB", help="read-test size (default 256, 0 = skip)")
-    p.add_argument("--write-mb", type=int, default=256, metavar="MIB", help="write-test size (default 256, 0 = skip)")
+    p.add_argument("--write-mb", type=int, default=256, metavar="MIB", help="write-test size, also the built-in probe's cache flush (default 256, min 64 for the probe)")
     p.add_argument("--json", action="store_true", help="machine-readable output")
     p.add_argument("--no-color", action="store_true")
     p.add_argument("--version", action="version", version=f"sdcheck {__version__}")
@@ -127,8 +128,8 @@ def main(argv: list[str] | None = None) -> int:
             write_mbps = prober.write_mbps
             args.write_mb = prober.filler >> 20
             if res["result"] != "good":
-                report.hints.append(reformat_hint(dev, res["usable"]))
-        report.hints.append(reformat_hint(dev, None))
+                report.hints.append(reformat_hint(dev, res["usable"], facts["size_bytes"]))
+        report.hints.append(reformat_hint(dev, None, facts["size_bytes"]))
     else:
         report.add(f3.skipped("Not run: proving the real capacity requires writing to the card (--destructive)"))
 
@@ -168,15 +169,18 @@ def confirm(dev: str, facts: dict, yes: bool) -> bool:
     return answer.strip() in (dev, os.path.basename(dev))
 
 
-def reformat_hint(dev: str, usable: int | None) -> str:
+def reformat_hint(dev: str, usable: int | None, size: int) -> str:
+    """Advice after a destructive run. FAT32 is the SD standard up to 32 GB (SDHC), exFAT above."""
     if usable is not None:
         gb = int(usable / 1e9 * 0.95)
+        fs = "FAT32" if usable <= 32 * 10**9 else "ExFAT"
         if sys.platform == "darwin":
-            return (f"To use only the real part: sudo diskutil partitionDisk {dev} MBR ExFAT CARD {gb}G "
+            return (f"To use only the real part: sudo diskutil partitionDisk {dev} MBRFormat {fs} CARD {gb}G "
                     f"\"Free Space\" UNUSED R (still: don't trust it with data you care about)")
         return (f"To use only the real part: create a single partition of at most {gb} GB on {dev} "
                 f"(still: don't trust it with data you care about)")
+    fs = "FAT32" if size <= 32 * 2**30 else "ExFAT"
     if sys.platform == "darwin":
-        return f"The card was overwritten - reformat before use: sudo diskutil eraseDisk ExFAT CARD MBR {dev}"
+        return f"The card was overwritten - reformat before use: sudo diskutil eraseDisk {fs} CARD MBRFormat {dev}"
     return (f"The card's partition table/filesystem was overwritten - reformat before use "
             f"(e.g. the SD Association's SD Card Formatter, or mkfs.exfat after partitioning {dev}).")

@@ -36,11 +36,14 @@ class Report:
         capacity_fail = any(f.severity == FAIL and f.check == "Real capacity" for f in self.findings)
         if capacity_fail:
             return "COUNTERFEIT", "The card cannot store what it claims (proven by write/read-back)."
+        ran_capacity = any(f.check == "Real capacity" and f.severity == PASS for f in self.findings)
         if FAIL in sev:
+            if ran_capacity:
+                return ("LIKELY COUNTERFEIT", "The capacity is real, but the card is not what it claims to be "
+                        "(e.g. a relabelled no-name card).")
             return "LIKELY COUNTERFEIT", "Strong indicators of a fake; run with --destructive to prove capacity."
         if WARN in sev:
             return "SUSPICIOUS", "Some answers from the card are inconsistent; see warnings."
-        ran_capacity = any(f.check == "Real capacity" and f.severity == PASS for f in self.findings)
         if ran_capacity:
             return "GENUINE-LOOKING", "No red flags, and the full advertised capacity is really there."
         return ("GENUINE-LOOKING",

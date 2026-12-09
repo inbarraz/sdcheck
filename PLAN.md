@@ -1,5 +1,8 @@
 # sdcheck — SD card counterfeit checker
 
+> Historical planning document, kept as a log. User documentation is in README.md; internals in
+> docs/DEVELOPMENT.md.
+
 ## Context
 Implement one CLI tool that runs every *automatable* test from the Crow Solutions article
 "Anatomy of a Counterfeit" (fetched as markdown from
