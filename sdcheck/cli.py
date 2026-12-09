@@ -135,7 +135,7 @@ def main(argv: list[str] | None = None) -> int:
     if is_root and args.read_mb:
         progress(f"read test ({args.read_mb} MiB)...", args)
         try:
-            read_mbps = speed.read_test(dev, args.read_mb << 20)
+            read_mbps = speed.read_test(raw, args.read_mb << 20)
         except OSError as e:
             report.add([Finding("Speed", SKIP, f"Read test failed: {e}")])
     ceiling = bus.bus_ceiling_mbps(facts["ios"]) if facts.get("ios") else None

@@ -26,7 +26,7 @@ import os
 import random
 import time
 
-from sdcheck.checks.speed import open_dev
+from sdcheck.checks.speed import CHUNK, open_dev
 from sdcheck.report import FAIL, PASS, Finding
 
 CHECK = "Real capacity"
@@ -103,7 +103,7 @@ class Prober:
 
     def _flush(self, fd: int) -> None:
         """Overwrite [0, filler) - pushes earlier writes out of any cache. Timed."""
-        chunk = 4 << 20
+        chunk = CHUNK
         big = mmap.mmap(-1, chunk)
         big.write(os.urandom(chunk))
         start = time.perf_counter()

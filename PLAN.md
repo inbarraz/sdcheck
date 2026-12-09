@@ -80,5 +80,5 @@ macOS refuse `disk0`/internal disks; require the user to type the device name; u
 - Not yet tested against an actual counterfeit card (only the article's quoted outputs).
 - macOS done (2026-12-09): `platform_macos.py` (diskutil + `ioreg AppleSDXCSlot`: CID fields, speed mode, clock),
   built-in capacity probe `checks/probe.py` (f3probe is Linux-only). Validated on an Apple Silicon Mac's built-in
-  reader with the SC16G: probe "real thing" in 23 s, write 13.5 MB/s. Open question: reads only 31.6 MB/s on the Mac
-  vs 84 MB/s on the Dell.
+  reader with the SC16G: probe "real thing" in 23 s, write 13.5 MB/s, read 91.9 MB/s (1 MiB requests on macOS;
+  4 MiB requests are ~2x slower there).

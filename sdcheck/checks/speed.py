@@ -12,7 +12,9 @@ from sdcheck.registers import min_write_mbps
 from sdcheck.report import INFO, PASS, SKIP, WARN, Finding
 
 CHECK = "Speed"
-CHUNK = 4 << 20  # 4 MiB, a multiple of every SD allocation unit up to 4 MiB
+# I/O size for the speed tests. macOS's AppleSDXC driver is ~2x slower with 4 MiB
+# requests than with 1 MiB (measured: 41.6 vs 91.8 MB/s with dd); Linux is fine with 4 MiB.
+CHUNK = (1 << 20) if sys.platform == "darwin" else (4 << 20)
 
 
 F_NOCACHE = 48  # macOS fcntl: bypass the unified buffer cache
